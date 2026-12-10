@@ -1,10 +1,14 @@
-import { cart, addToCart, removeFromCart, subtotalCents } from "./cart";
+import { cart, addToCart, subtotalCents, checkout } from "./cart";
+import { products } from "./products";
 import { kes } from "./format";
 
-addToCart(1, 2);
-addToCart(2, 1);
-addToCart(3, 10);
-removeFromCart(2);
+addToCart(1, 2);   // Milk x2
+addToCart(2, 3);   // Bread x3
 
 console.log("Subtotal:", kes(subtotalCents()));
-console.log("Lines in cart:", cart.length);
+console.log("Lines in cart before:", cart.length);
+
+checkout();
+
+console.log("Lines in cart after:", cart.length);
+console.log(products);

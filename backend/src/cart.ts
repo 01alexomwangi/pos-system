@@ -32,3 +32,10 @@ export function removeFromCart(productId: number): void {
 export function subtotalCents(): number {
   return cart.reduce((sum, item) => sum + item.product.priceCents * item.quantity, 0);
 }
+
+export function checkout(): void {
+  cart.forEach(item => {
+    item.product.stock -= item.quantity;
+  });
+  cart = [];
+}
