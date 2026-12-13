@@ -1,7 +1,9 @@
 import express from "express";
 import { products } from "./products";
+import { Product } from "./types";
 
 const app = express();
+app.use(express.json());
 const PORT = 3000;
 
 app.get("/products", (req, res) => {
@@ -20,6 +22,37 @@ app.get("/products/:id", (req, res) => {
   res.json(product);
 });
 
+app.post("/products", (req, res) => {
+  const { name, priceCents, stock } = req.body;
+
+  if (typeof name !== "string" || name.trim() === "") {
+    res.status(400).json({ error: "name is required" });
+    return;
+  }
+  if (!Number.isInteger(priceCents) || priceCents <= 0) {
+    res.status(400).json({ error: "priceCents must be a positive whole number" });
+    return;
+  }
+  if (!Number.isInteger(stock) || stock < 0) {
+    res.status(400).json({ error: "stock must be a whole number, 0 or more" });
+    return;
+  }
+
+  const newProduct: Product = {
+    id: Math.max(...products.map(p => p.id)) + 1,
+    name: name.trim(),
+    priceCents,
+    stock,
+  };
+
+  products.push(newProduct);
+  res.status(201).json(newProduct);
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
+
+
+
+
