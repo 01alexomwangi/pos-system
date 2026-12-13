@@ -1,13 +1,26 @@
 import express from "express";
 import { products } from "./products";
 import { Product } from "./types";
+import { pool } from "./db";
+// import { Product } from "./types";     1st One
 
 const app = express();
 app.use(express.json());
 const PORT = 3000;
 
-app.get("/products", (req, res) => {
-  res.json(products);
+// app.get("/products", (req, res) => {     1st One
+//   res.json(products);
+// });
+app.get("/products", async (req, res) => {
+  try {
+    const result = await pool.query<Product>(
+      'SELECT id, name, price_cents AS "priceCents", stock FROM products ORDER BY id'
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Could not load products" });
+  }
 });
 
 app.get("/products/:id", (req, res) => {
