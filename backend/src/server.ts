@@ -23,17 +23,44 @@ app.get("/products", async (req, res) => {
   }
 });
 
-app.get("/products/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const product = products.find(p => p.id === id);
+// app.get("/products/:id", (req, res) => {
+//   const id = Number(req.params.id);
+//   const product = products.find(p => p.id === id);
 
-  if (!product) {
-    res.status(404).json({ error: `Product ${id} not found` });
+//   if (!product) {
+//     res.status(404).json({ error: `Product ${id} not found` });
+//     return;
+//   }
+
+//   res.json(product);
+// });
+app.get("/products/:id", async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ error: "id must be a whole number" });
     return;
   }
 
-  res.json(product);
+  try {
+    const result = await pool.query<Product>(
+      'SELECT id, name, price_cents AS "priceCents", stock FROM products WHERE id = $1',
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      res.status(404).json({ error: `Product ${id} not found` });
+      return;
+    }
+    
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Could not load product" });
+  }
 });
+
 
 app.post("/products", (req, res) => {
   const { name, priceCents, stock } = req.body;
