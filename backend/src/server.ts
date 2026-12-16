@@ -1,5 +1,5 @@
 import express from "express";
-import { products } from "./products";
+// import { products } from "./products";
 import { Product } from "./types";
 import { pool } from "./db";
 // import { Product } from "./types";     1st One
