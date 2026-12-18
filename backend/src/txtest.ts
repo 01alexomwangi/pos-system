@@ -1,6 +1,6 @@
 import { pool } from "./db";
 
-const simulateFailure = true;
+const simulateFailure = true;  //true and false experimentation
 
 async function main() {
   const client = await pool.connect();
