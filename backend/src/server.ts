@@ -118,6 +118,39 @@ app.post("/products", async (req, res) => {
   }
 });
 
+interface OrderItemInput {
+  productId: number;
+  quantity: number;
+}
+
+app.post("/orders", async (req, res) => {
+  const items: OrderItemInput[] = req.body?.items;
+
+  if (!Array.isArray(items) || items.length === 0) {
+    res.status(400).json({ error: "items must be a non-empty array" });
+    return;
+  }
+
+  for (const item of items) {
+    if (!Number.isInteger(item?.productId) || item.productId <= 0) {
+      res.status(400).json({ error: "each item needs a positive whole productId" });
+      return;
+    }
+    if (!Number.isInteger(item?.quantity) || item.quantity <= 0) {
+      res.status(400).json({ error: "each item needs a positive whole quantity" });
+      return;
+    }
+  }
+
+  const ids = items.map(i => i.productId);
+  if (new Set(ids).size !== ids.length) {
+    res.status(400).json({ error: "each product may appear only once" });
+    return;
+  }
+
+  res.json({ message: "request is valid", items });
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
